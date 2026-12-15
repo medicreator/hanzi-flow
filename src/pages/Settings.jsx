@@ -18,7 +18,9 @@ function NumberRow({ label, value, onChange, min = 0, max = 500, step = 1, suffi
 }
 
 export default function Settings() {
-  const { state, updateSettings, exportState, importState, resetAll, session, syncStatus, syncError, signIn, signOut, syncNow } = useStore();
+  const { state, updateSettings, exportState, importState, resetAll, session, syncStatus, syncError, signIn, verifyCode, signOut, syncNow } = useStore();
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
   const s = state.settings;
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
@@ -82,10 +84,18 @@ export default function Settings() {
         <p className="text-sm text-ink-300">{statusLabel}</p>
         {syncError && syncStatus === 'error' && <p className="break-words text-xs text-cinnabar-400">{syncError}</p>}
         {supabaseEnabled && !session && (
-          <form onSubmit={async (e) => { e.preventDefault(); try { await signIn(email); setMsg('Lien de connexion envoyé : ouvre l\'e-mail sur ce téléphone.'); } catch (err) { setMsg(err.message); } }} className="flex gap-2">
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ton e-mail" className="input" />
-            <button className="btn-primary shrink-0">Lien magique</button>
-          </form>
+          <div className="space-y-2">
+            <form onSubmit={async (e) => { e.preventDefault(); try { await signIn(email); setSent(true); setMsg('E-mail envoyé : entre le code à 6 chiffres ci-dessous.'); } catch (err) { setMsg(err.message); } }} className="flex gap-2">
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ton e-mail" className="input" autoComplete="email" />
+              <button className="btn-primary shrink-0">{sent ? 'Renvoyer' : 'Recevoir le code'}</button>
+            </form>
+            {sent && (
+              <form onSubmit={async (e) => { e.preventDefault(); try { await verifyCode(email, code); setMsg('Connecté.'); } catch (err) { setMsg(`Code refusé : ${err.message}`); } }} className="flex gap-2">
+                <input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" className="input text-center tracking-[0.3em]" />
+                <button className="btn-gold shrink-0">Valider</button>
+              </form>
+            )}
+          </div>
         )}
         {session && (
           <div className="space-y-2">
@@ -110,7 +120,7 @@ export default function Settings() {
           <button onClick={() => fileRef.current?.click()} className="btn-ghost flex-1"><Upload size={16} /> Importer (JSON)</button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={onImport} />
         </div>
-        <button onClick={() => { if (window.confirm('Tout effacer sur cet appareil ? (Supabase n\'est pas touché)')) resetAll(); }} className="btn-ghost w-full text-cinnabar-400">Réinitialiser l'appareil</button>
+        <button onClick={() => { if (window.confirm('Effacer toute la progression sur cet appareil et recommencer depuis zéro ? Exporte d\'abord si tu veux garder une copie.')) resetAll('fresh'); }} className="btn-ghost w-full text-cinnabar-400">Recommencer depuis zéro</button>
         {msg && <p className="text-center text-sm text-gold-300">{msg}</p>}
       </section>
 
