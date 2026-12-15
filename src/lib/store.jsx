@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CHARS } from '../data/chars.js';
 import { PLAN, PROGRESS } from '../data/progress.js';
-import { DAY_MS, dayKey, parseDay } from './dates.js';
+import { addDays, DAY_MS, dayKey, parseDay } from './dates.js';
 import { maturity, newCardFields, schedule, startOfDay, successRate } from './srs.js';
 import { isHan } from './pinyin.js';
 import { supabase } from './supabase.js';
@@ -30,10 +30,12 @@ export function makeCard({ hanzi, pinyin = '', meaning = '', hsk = null, source 
   return { id: uid(), hanzi: hanzi.trim(), pinyin: pinyin.trim(), meaning: meaning.trim(), meaningLang, hsk, rank, words, comps, source, createdAt: now, updatedAt: now, deleted: false, suspended: false, ...newCardFields() };
 }
 
-// Deck initial : 2000 caractères Jun Da ; les 120 déjà introduits reprennent l'état et l'historique du suivi.
-function initialState() {
+// Deck initial : 2000 caractères Jun Da.
+// mode 'suivi' : les 120 caractères déjà introduits par Thibault reprennent l'état et l'historique du suivi.
+// mode 'fresh' : tout est neuf, le plan démarre aujourd'hui.
+export function initialState(mode = 'fresh') {
   const now = Date.now();
-  const prog = new Map(PROGRESS.map((p) => [p.hanzi, p]));
+  const prog = new Map(mode === 'suivi' ? PROGRESS.map((p) => [p.hanzi, p]) : []);
   const logs = [];
   const days = {};
   const cards = CHARS.map((c, i) => {
@@ -74,15 +76,15 @@ function initialState() {
     days,
     customTexts: [],
     readTexts: {},
-    settings: { ...DEFAULT_SETTINGS },
-    meta: { createdAt: now, settingsUpdatedAt: 0, lastSyncAt: null },
+    settings: { ...DEFAULT_SETTINGS, planStart: mode === 'suivi' ? PLAN.start : dayKey(addDays(new Date(), -1)) },
+    meta: { createdAt: now, settingsUpdatedAt: 0, lastSyncAt: null, mode },
   };
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return initialState();
+    if (!raw) return { ...initialState('fresh'), meta: { createdAt: Date.now(), settingsUpdatedAt: 0, lastSyncAt: null, mode: 'fresh', needsOnboarding: true } };
     const s = JSON.parse(raw);
     return { ...initialState(), ...s, settings: { ...DEFAULT_SETTINGS, ...s.settings } };
   } catch {
@@ -305,7 +307,7 @@ export function StoreProvider({ children }) {
     const incoming = typeof json === 'string' ? JSON.parse(json) : json;
     if (!Array.isArray(incoming.cards)) throw new Error('Fichier invalide : champ "cards" manquant.');
     const next = mode === 'replace'
-      ? { ...initialState(), ...incoming, settings: { ...DEFAULT_SETTINGS, ...incoming.settings } }
+      ? { ...initialState('fresh'), ...incoming, settings: { ...DEFAULT_SETTINGS, ...incoming.settings } }
       : mergeStates(stateRef.current, { ...incoming, settingsUpdatedAt: incoming.meta?.settingsUpdatedAt });
     setState(next);
     dirty.current.all = true;
@@ -313,15 +315,24 @@ export function StoreProvider({ children }) {
     return next.cards.filter((c) => !c.deleted).length;
   }, [mark]);
 
-  const resetAll = useCallback(() => {
-    const fresh = initialState();
-    setState(fresh);
+  // Nouveau départ (mode 'fresh') ou reprise du suivi de Thibault (mode 'suivi')
+  const resetAll = useCallback((mode = 'fresh') => {
+    dirty.current = emptyDirty();
+    setState(initialState(mode));
   }, []);
 
   const signIn = useCallback(async (email) => {
     if (!supabase) throw new Error('Supabase non configuré');
     const redirect = window.location.origin + window.location.pathname;
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
+    if (error) throw error;
+  }, []);
+
+  // Code à 6 chiffres reçu par e-mail : indispensable sur iPhone, où l'app installée
+  // ne partage pas sa session avec Safari (le lien magique s'ouvrirait dans Safari).
+  const verifyCode = useCallback(async (email, token) => {
+    if (!supabase) throw new Error('Supabase non configuré');
+    const { error } = await supabase.auth.verifyOtp({ email, token: token.trim(), type: 'email' });
     if (error) throw error;
   }, []);
 
@@ -333,9 +344,9 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => ({
     state, session, syncStatus, syncError,
     reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText,
-    updateSettings, exportState, importState, resetAll, signIn, signOut,
+    updateSettings, exportState, importState, resetAll, signIn, verifyCode, signOut,
     syncNow: () => userId && runFullSync(userId),
-  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, updateSettings, exportState, importState, resetAll, signIn, signOut, userId, runFullSync]);
+  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, updateSettings, exportState, importState, resetAll, signIn, verifyCode, signOut, userId, runFullSync]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
