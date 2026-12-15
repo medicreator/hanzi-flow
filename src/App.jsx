@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import BottomNav from './components/BottomNav.jsx';
+import Welcome from './components/Welcome.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Deck from './pages/Deck.jsx';
 import Reader from './pages/Reader.jsx';
@@ -20,6 +21,7 @@ export default function App() {
     return q.learningDue.length + q.reviewDue.length + q.fresh.length;
   }, [state, today.newCards]);
 
+  if (state.meta?.needsOnboarding) return <Welcome />;
   if (reviewing) return <Review onClose={() => setReviewing(false)} />;
 
   const go = (t) => { setTab(t); window.scrollTo({ top: 0 }); };
