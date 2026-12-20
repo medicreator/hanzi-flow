@@ -18,9 +18,9 @@ function NumberRow({ label, value, onChange, min = 0, max = 500, step = 1, suffi
 }
 
 export default function Settings() {
-  const { state, updateSettings, exportState, importState, resetAll, session, syncStatus, syncError, signIn, verifyCode, signOut, syncNow } = useStore();
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
+  const { state, updateSettings, exportState, importState, resetAll, session, syncStatus, syncError, signIn, signUp, signOut, syncNow } = useStore();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const s = state.settings;
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
@@ -84,18 +84,15 @@ export default function Settings() {
         <p className="text-sm text-ink-300">{statusLabel}</p>
         {syncError && syncStatus === 'error' && <p className="break-words text-xs text-cinnabar-400">{syncError}</p>}
         {supabaseEnabled && !session && (
-          <div className="space-y-2">
-            <form onSubmit={async (e) => { e.preventDefault(); try { await signIn(email); setSent(true); setMsg('E-mail envoyé : entre le code à 6 chiffres ci-dessous.'); } catch (err) { setMsg(err.message); } }} className="flex gap-2">
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ton e-mail" className="input" autoComplete="email" />
-              <button className="btn-primary shrink-0">{sent ? 'Renvoyer' : 'Recevoir le code'}</button>
-            </form>
-            {sent && (
-              <form onSubmit={async (e) => { e.preventDefault(); try { await verifyCode(email, code); setMsg('Connecté.'); } catch (err) { setMsg(`Code refusé : ${err.message}`); } }} className="flex gap-2">
-                <input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" className="input text-center tracking-[0.3em]" />
-                <button className="btn-gold shrink-0">Valider</button>
-              </form>
-            )}
-          </div>
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-2">
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="e-mail" className="input" autoComplete="email" />
+            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="mot de passe (8 caractères min.)" className="input" autoComplete="current-password" />
+            <div className="grid grid-cols-2 gap-2">
+              <button disabled={busy || !email || password.length < 8} onClick={async () => { setBusy(true); try { await signIn(email, password); setMsg('Connecté : synchronisation en cours.'); } catch (err) { setMsg(err.message === 'Invalid login credentials' ? 'E-mail ou mot de passe incorrect (ou compte pas encore confirmé).' : err.message); } setBusy(false); }} className="btn-primary">Se connecter</button>
+              <button disabled={busy || !email || password.length < 8} onClick={async () => { setBusy(true); try { const r = await signUp(email, password); setMsg(r.needsConfirmation ? 'Compte créé : clique le lien de confirmation reçu par e-mail, puis reviens ici et « Se connecter ».' : 'Compte créé et connecté.'); } catch (err) { setMsg(err.message); } setBusy(false); }} className="btn-ghost">Créer un compte</button>
+            </div>
+            <p className="text-xs text-ink-400">Même compte sur le téléphone et l'ordinateur : la progression se fusionne automatiquement.</p>
+          </form>
         )}
         {session && (
           <div className="space-y-2">
