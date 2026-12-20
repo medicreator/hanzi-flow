@@ -95,10 +95,10 @@ export default function Stats() {
   }, [state.days]);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Statistiques" subtitle="Ta progression" />
+    <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <div className="lg:col-span-2"><PageHeader title="Statistiques" subtitle="Ta progression" /></div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">
         <Stat label="Caractères maîtrisés" value={mc.masteredChars} sub={`${mc.seenChars} vus`} accent="text-gold-300" />
         <Stat label="Cartes en cours" value={mc.learning} sub={`${mc.mastered} maîtrisées · ${mc.new} à venir`} />
         <Stat label="Rétention 30 j" value={retention == null ? '—' : `${retention} %`} sub="Réussi + Facile, 1er passage · seuil 70 %" accent={retention != null && retention < 70 ? 'text-cinnabar-400' : 'text-emerald-400'} />

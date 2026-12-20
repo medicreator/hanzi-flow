@@ -51,8 +51,8 @@ export default function Settings() {
   const statusLabel = { local: 'Mode local (Supabase non configuré)', 'signed-out': 'Non connecté', idle: 'Synchronisé', syncing: 'Synchronisation…', error: 'Erreur de synchronisation', offline: 'Hors ligne, en attente' }[syncStatus];
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Réglages" />
+    <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <div className="lg:col-span-2"><PageHeader title="Réglages" /></div>
 
       <section className="card p-4">
         <h2 className="mb-1 font-semibold">Objectifs</h2>

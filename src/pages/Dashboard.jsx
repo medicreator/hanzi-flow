@@ -28,14 +28,14 @@ export default function Dashboard({ due, onReview, onRead }) {
   const hello = new Date().toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <div className="space-y-4">
-      <header className="pt-safe">
+    <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <header className="pt-safe lg:col-span-2 lg:pt-8">
         <p className="text-sm capitalize text-ink-400">{hello}</p>
         <h1 className="font-han text-3xl font-bold">你好！<span className="font-sans text-xl font-semibold text-ink-300"> On s'y met ?</span></h1>
       </header>
 
       {/* Streak */}
-      <section className="card overflow-hidden p-4">
+      <section className="card overflow-hidden p-4 lg:col-span-2 lg:p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${isActive(state.days[today.key]) ? 'bg-gradient-to-br from-gold-400 to-cinnabar-500' : 'bg-ink-800'}`}>
@@ -51,7 +51,7 @@ export default function Dashboard({ due, onReview, onRead }) {
             Record : <span className="font-semibold text-zinc-200">{best} j</span>
           </div>
         </div>
-        <div className="mt-4 overflow-x-auto scroll-hide"><Heatmap days={state.days} goal={s.dailyReviews} /></div>
+        <div className="mt-4 overflow-x-auto scroll-hide"><Heatmap days={state.days} goal={s.dailyReviews} weeks={typeof window !== "undefined" && window.innerWidth >= 1024 ? 52 : 18} /></div>
       </section>
 
       {/* Objectif du jour */}

@@ -63,7 +63,7 @@ export default function Review({ onClose }) {
   if (stage === 'list') {
     return (
       <div className="fixed inset-0 z-40 overflow-y-auto bg-ink-950">
-        <div className="mx-auto max-w-md px-4 pt-safe pb-32">
+        <div className="mx-auto max-w-md px-4 pt-safe pb-32 lg:max-w-5xl lg:pt-6">
           <div className="flex items-center justify-between py-2">
             <button onClick={onClose} className="rounded-full p-2 text-ink-300 hover:bg-ink-800" aria-label="Quitter"><X size={22} /></button>
             <h1 className="flex items-center gap-2 font-semibold"><ListChecks size={18} className="text-gold-400" /> Liste du jour</h1>
@@ -76,7 +76,7 @@ export default function Review({ onClose }) {
           <StudyList cards={state.cards} logs={state.logs} newToday={queue.fresh} />
         </div>
         <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-ink-950 via-ink-950 to-transparent pb-safe pt-6">
-          <div className="mx-auto max-w-md px-4">
+          <div className="mx-auto max-w-md px-4 lg:max-w-sm">
             <button onClick={() => setStage('cards')} className="btn-primary w-full py-4 text-base"><Play size={18} /> Go</button>
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function Review({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-ink-950">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-safe pb-safe">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-safe pb-safe lg:max-w-xl lg:py-6">
         <div className="flex items-center justify-between py-2">
           <button onClick={onClose} className="rounded-full p-2 text-ink-300 hover:bg-ink-800" aria-label="Quitter"><X size={22} /></button>
           <div className="flex gap-3 text-sm font-semibold tabular-nums">

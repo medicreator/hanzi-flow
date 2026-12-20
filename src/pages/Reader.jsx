@@ -31,7 +31,7 @@ export default function Reader() {
       <PageHeader title="Lecture" subtitle="Textes gradués" right={
         <button onClick={() => setAdding(true)} className="rounded-xl bg-cinnabar-500 p-2.5 text-white" aria-label="Nouveau texte"><Plus size={20} /></button>
       } />
-      <ul className="space-y-3">
+      <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
         {texts.map((t) => {
           const chars = uniqueHan(t.content);
           const known = [...chars].filter((c) => knownChars.has(c)).length;
@@ -96,7 +96,7 @@ function ReadingView({ text, onBack, knownChars }) {
   const everRead = !!state.readTexts[text.id];
 
   return (
-    <div className="pb-40">
+    <div className="pb-40 lg:mx-auto lg:max-w-3xl">
       <header className="pt-safe mb-4 flex items-center gap-2">
         <button onClick={onBack} className="rounded-full p-2 text-ink-300 hover:bg-ink-800" aria-label="Retour"><ArrowLeft size={22} /></button>
         <div className="min-w-0 flex-1">
@@ -149,7 +149,7 @@ function ReadingView({ text, onBack, knownChars }) {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-[76px] z-20 mx-auto max-w-md px-4">
+      <div className="fixed inset-x-0 bottom-[76px] z-20 mx-auto max-w-md px-4 lg:bottom-6 lg:left-60 lg:max-w-3xl">
         <button onClick={() => markTextRead(text.id)} disabled={readToday} className={`w-full py-3.5 text-base shadow-xl ${readToday ? 'btn-ghost' : 'btn-gold'}`}>
           <Check size={20} /> {readToday ? 'Lu aujourd\'hui' : everRead ? 'Relu : marquer comme lu' : 'Marquer comme lu'}
         </button>
