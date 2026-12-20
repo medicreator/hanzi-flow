@@ -10,7 +10,7 @@ const TABS = [
 
 export default function BottomNav({ tab, onChange, badge }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-ink-800 bg-ink-950/90 backdrop-blur-xl pb-safe">
+    <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-ink-800 bg-ink-950/90 backdrop-blur-xl pb-safe">
       <div className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = tab === id;

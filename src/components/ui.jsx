@@ -31,9 +31,9 @@ export function Chip({ active, onClick, children }) {
 export function Sheet({ open, onClose, children, title }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-6">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-ink-700 bg-ink-900 p-5 pb-safe animate-rise">
+      <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-ink-700 bg-ink-900 p-5 pb-safe animate-rise lg:max-w-lg lg:rounded-3xl lg:border lg:p-6">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-600" />
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-base font-semibold">{title}</h3>
@@ -47,7 +47,7 @@ export function Sheet({ open, onClose, children, title }) {
 
 export function PageHeader({ title, subtitle, right }) {
   return (
-    <header className="pt-safe mb-4 flex items-end justify-between">
+    <header className="pt-safe mb-4 flex items-end justify-between lg:mb-6 lg:pt-8">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {subtitle && <p className="text-sm text-ink-400">{subtitle}</p>}

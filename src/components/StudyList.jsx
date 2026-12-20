@@ -37,9 +37,9 @@ export default function StudyList({ cards, logs, newToday = [], now = Date.now()
         <Chip active={view === 'all'} onClick={() => setView('all')}>Liste complète ({rows.length})</Chip>
         <Chip active={view === 'weak'} onClick={() => setView('weak')}>Hésités / ratés ({weak.length})</Chip>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-2 lg:columns-2 lg:gap-3 lg:space-y-0">
         {groups.map((g) => (
-          <div key={g.key} className="card overflow-hidden">
+          <div key={g.key} className="card mb-2 overflow-hidden lg:mb-3 lg:break-inside-avoid">
             {g.items.length > 1 && <div className="font-han border-b border-ink-800 bg-ink-850 px-3 py-1 text-xs text-ink-400">{g.key}</div>}
             <ul className="divide-y divide-ink-800">
               {g.items.map((c) => {
