@@ -110,3 +110,9 @@ from public.cards c,
 where not c.deleted and c.state = 'review' and c.interval_days >= 21
   and ch ~ '[一-鿿]'
 group by c.user_id, ch;
+
+-- ---------- Droits d'accès explicites (API Data, rôle authenticated uniquement) ----------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.cards, public.review_logs, public.daily_activity, public.texts, public.text_reads, public.user_settings to authenticated;
+grant select on public.mastered_chars to authenticated;
+revoke all on public.cards, public.review_logs, public.daily_activity, public.texts, public.text_reads, public.user_settings, public.mastered_chars from anon;
