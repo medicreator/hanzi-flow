@@ -321,19 +321,19 @@ export function StoreProvider({ children }) {
     setState(initialState(mode));
   }, []);
 
-  const signIn = useCallback(async (email) => {
+  // Connexion e-mail + mot de passe : fonctionne dans l'app installée sur iPhone
+  // (un lien magique s'ouvrirait dans Safari, dont le stockage est séparé de l'app).
+  const signIn = useCallback(async (email, password) => {
     if (!supabase) throw new Error('Supabase non configuré');
-    const redirect = window.location.origin + window.location.pathname;
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   }, []);
 
-  // Code à 6 chiffres reçu par e-mail : indispensable sur iPhone, où l'app installée
-  // ne partage pas sa session avec Safari (le lien magique s'ouvrirait dans Safari).
-  const verifyCode = useCallback(async (email, token) => {
+  const signUp = useCallback(async (email, password) => {
     if (!supabase) throw new Error('Supabase non configuré');
-    const { error } = await supabase.auth.verifyOtp({ email, token: token.trim(), type: 'email' });
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     if (error) throw error;
+    return { needsConfirmation: !data.session };
   }, []);
 
   const signOut = useCallback(async () => {
@@ -344,9 +344,9 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => ({
     state, session, syncStatus, syncError,
     reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText,
-    updateSettings, exportState, importState, resetAll, signIn, verifyCode, signOut,
+    updateSettings, exportState, importState, resetAll, signIn, signUp, signOut,
     syncNow: () => userId && runFullSync(userId),
-  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, updateSettings, exportState, importState, resetAll, signIn, verifyCode, signOut, userId, runFullSync]);
+  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, updateSettings, exportState, importState, resetAll, signIn, signUp, signOut, userId, runFullSync]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
