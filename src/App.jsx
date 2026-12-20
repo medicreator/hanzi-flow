@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import BottomNav from './components/BottomNav.jsx';
+import SideNav from './components/SideNav.jsx';
 import Welcome from './components/Welcome.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Deck from './pages/Deck.jsx';
@@ -26,8 +27,9 @@ export default function App() {
 
   const go = (t) => { setTab(t); window.scrollTo({ top: 0 }); };
   return (
-    <div className="min-h-full">
-      <main className="mx-auto max-w-md px-4 pb-28">
+    <div className="min-h-full lg:pl-60">
+      <SideNav tab={tab} onChange={go} badge={due} onReview={() => setReviewing(true)} />
+      <main className="mx-auto max-w-md px-4 pb-28 lg:max-w-5xl lg:px-10 lg:pb-12">
         {tab === 'home' && <Dashboard due={due} onReview={() => setReviewing(true)} onRead={() => go('read')} />}
         {tab === 'deck' && <Deck due={due} onReview={() => setReviewing(true)} />}
         {tab === 'read' && <Reader />}
