@@ -6,6 +6,8 @@ export function buildDictionary({ glossary = {}, cards = [], packs = [] }) {
   const dict = new Map();
   for (const p of packs) for (const w of p) if (!dict.has(w.hanzi)) dict.set(w.hanzi, { pinyin: w.pinyin, meaning: w.meaning });
   for (const c of cards) if (!c.deleted) dict.set(c.hanzi, { pinyin: c.pinyin, meaning: c.meaning });
+  // mots fréquents des cartes (meilleure segmentation des phrases)
+  for (const c of cards) for (const w of c.words || []) if (!dict.has(w.w)) dict.set(w.w, { pinyin: w.p, meaning: '' });
   for (const [w, [pinyin, meaning]] of Object.entries(glossary)) dict.set(w, { pinyin, meaning });
   return dict;
 }

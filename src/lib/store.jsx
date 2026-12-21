@@ -296,6 +296,14 @@ export function StoreProvider({ children }) {
     mark('texts', id);
   }, [mark]);
 
+  // Lecture du jour : conservée localement (régénérable)
+  const saveDaily = useCallback((daily) => {
+    setState((s) => {
+      const keep = Object.fromEntries(Object.entries(s.daily || {}).sort().slice(-13));
+      return { ...s, daily: { ...keep, [daily.day]: daily } };
+    });
+  }, []);
+
   const updateSettings = useCallback((patch) => {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch }, meta: { ...s.meta, settingsUpdatedAt: Date.now() } }));
     mark('settings');
@@ -343,10 +351,10 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     state, session, syncStatus, syncError,
-    reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText,
+    reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, saveDaily,
     updateSettings, exportState, importState, resetAll, signIn, signUp, signOut,
     syncNow: () => userId && runFullSync(userId),
-  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, updateSettings, exportState, importState, resetAll, signIn, signUp, signOut, userId, runFullSync]);
+  }), [state, session, syncStatus, syncError, reviewCard, addCards, updateCard, deleteCard, resetCard, markTextRead, saveCustomText, deleteCustomText, saveDaily, updateSettings, exportState, importState, resetAll, signIn, signUp, signOut, userId, runFullSync]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
